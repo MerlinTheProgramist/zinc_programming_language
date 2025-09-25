@@ -1,0 +1,70 @@
+PROGRAM -> DECL* EOF
+
+DECL    -> STRUCT_DEC
+         | FUNC_DEC
+		 | VAR_DEC
+		 | STMNT
+
+TYPE    -> "u8" | "i8" | "u16" | "i16" | "u32" | "i32" | "u64" | "i64" | "f32" | "f64" | "bool" | "usize" | "isize" | "char"
+ 	     | TYPE "*"            // Pointer type
+
+FUNC_DEC-> "fn" TYPE ident "(" PARAMS ")" STMNT
+	     | "fn" ident "(" PARAMS ")" STMNT
+
+
+VAR_DEC -> "let" "mut"? ident (":" TYPE)? "=" EXPR ";"
+
+PARAMS  -> ident "," PARAMS
+	     | ident
+		 | empty
+
+// Statements
+STMNT   -> "{" DECL* "}"
+		 | EXPR ";"
+		 | EXPR                                  // for returning without ret
+		 | VAR_DECL
+		 | "ret" EXPR ";"
+		 | "if" EXPR "{" DECL+ "}" ("else if" EXPR "{" DECL+ "}")* ("else" "{" DECL+ "}")? // this or if() EXPR
+		 | "for" ident "in" EXPR RANGE "{" DECL+ "}" 
+		 | "while" EXPR "{" DECL+ "}"
+		 | ";"
+
+EXPR    -> "(" EXPR ")"
+         | BINARY
+		 | UNARY
+		 | ident
+		 | STRING | INT | FLOAT | 
+
+BINARY  -> EXPR "+" EXPR
+		 | EXPR "-" EXPR
+		 | EXPR "*" EXPR
+		 | EXPR "/" EXPR
+		 | EXPR "%" EXPR
+		 | EXPR "&&" EXPR
+		 | EXPR "||" EXPR
+		 | EXPR "<<" EXPR
+		 | EXPR ">>" EXPR
+		 | EXPR "==" EXPR
+		 | EXPR "<=" EXPR
+		 | EXPR ">=" EXPR
+		 | EXPR "!=" EXPR
+		 | EXPR "<" EXPR
+		 | EXPR ">" EXPR
+		 | EXPR "&" EXPR
+		 | EXPR "|" EXPR
+
+UNARY   -> ("-" | "!") EXPR
+		 | ident "=" EXPR
+call	-> ident "(" ARGS? ")"
+		
+ARGS    -> EXPR ("," ARGS)*
+         | ident ("=" EXPR) ("," ARGS)*
+
+// Lexical Grammar:
+INT     -> ("-" | "+")? DIGIT+ ("'" DIGIT+)*                                // 1'999
+FLOAT   -> ("-" | "+")? DIGIT+ ("'" DIGIT+)* ("." (DIGIT+ ("'" DIGIT)*)?)?  // 1'000.999'9999
+RANGE   -> EXPR (('..' EXPR?) | ('..=' EXPR)) ('(')  // 0..10 (-1)
+STRING  -> "\"" <any char except "\"">* "\""
+ident   -> ALPHA (ALPHA | DIGIT)*
+ALPHA   -> "a" ... "z" | "A" ... Z" | "_"
+DIGIT   -> "0" ... "9" | "'"
